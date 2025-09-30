@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dating App</title>
+    <style>
+        body { font-family: Arial, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: #f0f0f0; }
+        .card { width: 300px; height: 400px; background: white; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); position: relative; transition: transform 0.5s; text-align: center; padding-top: 150px; }
+        .card img { width: 100%; height: 200px; object-fit: cover; border-top-left-radius: 10px; border-top-right-radius: 10px; position: absolute; top: 0; left: 0; }
+        #like, #nope { position: absolute; top: 10px; font-size: 24px; font-weight: bold; opacity: 0; transition: opacity 0.3s; }
+        #like { right: 10px; color: green; }
+        #nope { left: 10px; color: red; }
+    </style>
+    <script src="https://hammerjs.github.io/dist/hammer.js"></script>
+</head>
+<body>
+    <div class="card" id="card">
+        <img src="https://via.placeholder.com/300x200?text=Profile+Pic" alt="Profile">
+        <h2>John Doe, 28</h2>
+        <p>Loves hiking and coffee.</p>
+        <div id="like">LIKE</div>
+        <div id="nope">NOPE</div>
+    </div>
+
+    <script>
+        const card = document.getElementById('card');
+        const hammer = new Hammer(card);
+        let startX = 0;
+
+        hammer.on('panstart', (e) => {
+            startX = card.offsetLeft;
+            card.style.transition = 'none';
+        });
+
+        hammer.on('pan', (e) => {
+            card.style.transform = `translateX(${e.deltaX}px) rotate(${e.deltaX / 10}deg)`;
+            if (e.deltaX > 0) {
+                document.getElementById('like').style.opacity = Math.min(e.deltaX / 150, 1);
+                document.getElementById('nope').style.opacity = 0;
+            } else {
+                document.getElementById('nope').style.opacity = Math.min(-e.deltaX / 150, 1);
+                document.getElementById('like').style.opacity = 0;
+            }
+        });
+
+        hammer.on('panend', (e) => {
+            card.style.transition = 'transform 0.5s';
+            if (Math.abs(e.deltaX) > 150) {
+                card.style.transform = `translateX(${e.deltaX > 0 ? '100vw' : '-100vw'}) rotate(${e.deltaX / 10}deg)`;
+                setTimeout(() => alert(e.deltaX > 0 ? 'Liked!' : 'Noped!'), 500); // Replace with real logic later
+            } else {
+                card.style.transform = 'translateX(0) rotate(0)';
+            }
+            document.getElementById('like').style.opacity = 0;
+            document.getElementById('nope').style.opacity = 0;
+        });
+    </script>
+</body>
+</html>
